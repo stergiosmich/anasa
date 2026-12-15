@@ -11,11 +11,9 @@
   --font-sans: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Light theme only for now; the screens are not designed for dark mode yet. */
+:root {
+  color-scheme: light;
 }
 
 body {
