@@ -2,6 +2,7 @@
 
 import { and, eq, gte } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { exportUpcomingQuietly } from "@/lib/intervals/sync";
 import { db, schema } from "@/db";
 import { addDays, discoverySessions, type Profile } from "@/lib/coach";
 import { healthScreenOk, onboardingSchema, type OnboardingInput } from "@/lib/onboarding";
@@ -34,6 +35,7 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
   const profile: Profile = { goal: data.goal, runDays: data.runDays, restHr: data.restHr, maxHr: null };
   const sessions = discoverySessions(start, profile, () => crypto.randomUUID());
   await db.insert(schema.plannedSession).values(sessions.map((s) => ({ ...s, userId: user.id })));
+  await exportUpcomingQuietly(user.id);
 
   redirect("/today");
 }

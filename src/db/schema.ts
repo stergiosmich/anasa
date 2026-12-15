@@ -100,8 +100,10 @@ export const activity = pgTable("activity", {
   avgHr: smallint("avg_hr"),
   runSec: integer("run_sec"),
   feel: smallint("feel"),
-  /** manual | phone | suunto | coros | apple_health | health_connect */
+  /** manual | intervals | phone | suunto | coros | apple_health | health_connect */
   source: text("source").notNull(),
+  /** Name from the watch platform, e.g. "Morning Run". */
+  name: text("name"),
   externalId: text("external_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => [
@@ -118,5 +120,17 @@ export const adaptation = pgTable("adaptation", {
   fromLevel: smallint("from_level").notNull(),
   toLevel: smallint("to_level").notNull(),
   reasons: jsonb("reasons").$type<string[]>().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/** A user's connection to Intervals.icu. The API key is stored encrypted (see lib/secret). */
+export const intervalsLink = pgTable("intervals_link", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  apiKeyEnc: text("api_key_enc").notNull(),
+  /** "0" means "the athlete who owns the API key". */
+  athleteId: text("athlete_id").notNull().default("0"),
+  athleteName: text("athlete_name"),
+  lastSyncAt: timestamp("last_sync_at"),
+  lastError: text("last_error"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
