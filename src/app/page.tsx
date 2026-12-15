@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 
 const steps = [
   {
@@ -19,7 +20,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-16 px-6 py-20">
       <header className="flex flex-col gap-6">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Anasa</p>
+        <Logo />
         <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">
           Τρέξιμο για όσους ξεκινούν.
           <br />
