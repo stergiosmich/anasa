@@ -1,5 +1,5 @@
 import { nextRunDates } from "./dates";
-import { GOAL_LEVEL, clampLevel, stepsForLevel, titleForLevel } from "./ladder";
+import { GOAL_LEVEL, LONG_RUN_FROM, clampLevel, stepsForLevel, titleForLevel } from "./ladder";
 import type { IsoDate, PlannedSession, Profile } from "./types";
 
 /**
@@ -31,6 +31,8 @@ export function buildPlan(
   const dates = nextRunDates(from, profile.runDays, levels.length * perWeek);
   return dates.map((date, i) => {
     const level = levels[Math.floor(i / perWeek)]!;
-    return { id: newId(), date, purpose: "plan", level, title: titleForLevel(level), steps: stepsForLevel(level) };
+    // In half-marathon weeks the last run of the week is the long one.
+    const role = level >= LONG_RUN_FROM && i % perWeek !== perWeek - 1 ? "easy" : "long";
+    return { id: newId(), date, purpose: "plan", level, title: titleForLevel(level, role), steps: stepsForLevel(level, role) };
   });
 }

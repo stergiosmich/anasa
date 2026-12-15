@@ -126,3 +126,27 @@ describe("replan", () => {
     expect(r.toLevel).toBe(r.fromLevel - 2);
   });
 });
+
+describe("half marathon", () => {
+  it("alternates easy runs with a weekly long run that grows to two hours", async () => {
+    const { buildPlan, plannedRunSec, LONG_RUN_FROM, GOAL_LEVEL, startLevel } = await import("./index");
+    const profile = { goal: "half" as const, runDays: [2, 4, 6], restHr: 60, maxHr: 185 };
+    const start = startLevel(3600);
+    expect(start).toBeLessThan(LONG_RUN_FROM);
+    let n = 0;
+    const plan = buildPlan("2027-01-04", start, profile, () => String(n++));
+    const longWeeks = plan.filter((s) => (s.level ?? 0) >= LONG_RUN_FROM);
+    expect(longWeeks.length).toBeGreaterThan(0);
+    const last = plan.slice(-3);
+    expect(last.map((s) => s.level)).toEqual([GOAL_LEVEL.half, GOAL_LEVEL.half, GOAL_LEVEL.half]);
+    expect(plannedRunSec(last[2]!.steps)).toBe(120 * 60);
+    expect(plannedRunSec(last[0]!.steps)).toBe(45 * 60);
+    expect(last[2]!.title).toBe("Μεγάλο τρέξιμο 2:00");
+    expect(last[0]!.title).toBe("Χαλαρό 45′");
+  });
+
+  it("keeps the 10K goal at an hour", async () => {
+    const { GOAL_LEVEL, LADDER } = await import("./index");
+    expect(LADDER[GOAL_LEVEL.back10k]!.runSec).toBe(3600);
+  });
+});

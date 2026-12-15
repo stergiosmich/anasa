@@ -48,7 +48,10 @@ export interface Profile {
   goal: Goal;
 }
 
-export type Goal = "run30" | "first5k" | "back10k";
+export type Goal = "run30" | "first5k" | "back10k" | "half";
+
+/** In half-marathon weeks one session is the long run and the others are easy runs. */
+export type SessionRole = "long" | "easy";
 
 /**
  * How this runner's body responds, learned from the discovery period and the test.

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { GOALS, LONGEST_RUN_OPTIONS, onboardingSchema, PARQ, WEEKDAYS, type OnboardingInput } from "@/lib/onboarding";
+import {
+  GOALS, HALF_MIN_DAYS, HALF_MIN_RUN_SEC, LONGEST_RUN_OPTIONS, onboardingSchema, PARQ, WEEKDAYS, type OnboardingInput,
+} from "@/lib/onboarding";
 import { completeOnboarding } from "./actions";
 
 type Goal = OnboardingInput["goal"];
@@ -28,9 +30,13 @@ export function Wizard() {
 
   function next() {
     setError(null);
+    if (step === 1 && goal === "half" && longestRunSec < HALF_MIN_RUN_SEC) {
+      return setError("Για τον ημιμαραθώνιο χρειάζεται να τρέχεις ήδη 45′ χωρίς στάση. Διάλεξε «Επιστροφή στα 10 χλμ» και θα σου προτείνουμε τα 21 όταν φτάσεις εκεί.");
+    }
     if (step === 2) {
       const r = onboardingSchema.shape.runDays.safeParse(runDays);
       if (!r.success) return setError(r.error.issues[0]!.message);
+      if (goal === "half" && runDays.length < HALF_MIN_DAYS) return setError("Για τον ημιμαραθώνιο διάλεξε 3 ή 4 μέρες.");
     }
     if (step < STEPS.length - 1) return setStep(step + 1);
     start(async () => {
