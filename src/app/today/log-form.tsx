@@ -25,7 +25,7 @@ export function LogForm({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border border-neutral-200 p-5">
+    <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border border-border p-5">
       <h3 className="font-medium">Πώς πήγε;</h3>
       <div className="grid grid-cols-2 gap-3">
         <Num name="minutes" label="Συνολικός χρόνος (λεπτά)" required />
@@ -34,18 +34,18 @@ export function LogForm({ sessionId }: { sessionId: string }) {
         <Num name="hr" label="Μέσοι παλμοί" />
       </div>
       <div className="flex flex-col gap-2">
-        <span className="text-sm text-neutral-600">Πώς ένιωσες;</span>
+        <span className="text-sm text-muted-foreground">Πώς ένιωσες;</span>
         <div className="grid grid-cols-5 gap-1">
           {FEELS.map((label, i) => (
             <button key={label} type="button" onClick={() => setFeel(i + 1)} aria-pressed={feel === i + 1}
-              className={`rounded-lg border px-1 py-2 text-xs ${feel === i + 1 ? "border-emerald-700 bg-emerald-700 text-white" : "border-neutral-300"}`}>
+              className={`rounded-lg border px-1 py-2 text-xs ${feel === i + 1 ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
               {label}
             </button>
           ))}
         </div>
       </div>
-      {msg && <p className="text-sm text-emerald-800">{msg}</p>}
-      <button disabled={pending} className="rounded-full bg-neutral-900 px-5 py-3 font-medium text-white disabled:opacity-50">Καταγραφή</button>
+      {msg && <p className="text-sm text-primary">{msg}</p>}
+      <button disabled={pending} className="rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground disabled:opacity-50">Καταγραφή</button>
     </form>
   );
 }
@@ -53,8 +53,8 @@ export function LogForm({ sessionId }: { sessionId: string }) {
 function Num({ name, label, required }: { name: string; label: string; required?: boolean }) {
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-neutral-600">{label}</span>
-      <input name={name} inputMode="decimal" required={required} className="rounded-xl border border-neutral-300 px-3 py-2 text-base" />
+      <span className="text-muted-foreground">{label}</span>
+      <input name={name} inputMode="decimal" required={required} className="rounded-xl border border-border px-3 py-2 text-base" />
     </label>
   );
 }

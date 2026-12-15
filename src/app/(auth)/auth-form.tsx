@@ -35,11 +35,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       <Field name="email" label="Email" type="email" autoComplete="email" />
       <Field name="password" label="Κωδικός" type="password" minLength={8}
         autoComplete={mode === "signup" ? "new-password" : "current-password"} />
-      {error && <p className="text-sm text-red-700">{error}</p>}
-      <button disabled={pending} className="rounded-full bg-neutral-900 px-5 py-3 font-medium text-white disabled:opacity-50">
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      <button disabled={pending} className="rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground disabled:opacity-50">
         {mode === "signup" ? "Δημιουργία λογαριασμού" : "Σύνδεση"}
       </button>
-      <p className="text-center text-sm text-neutral-500">
+      <p className="text-center text-sm text-muted-foreground">
         {mode === "signup" ? <>Έχεις ήδη λογαριασμό; <Link className="underline" href="/login">Σύνδεση</Link></>
           : <>Πρώτη φορά; <Link className="underline" href="/signup">Ξεκίνα εδώ</Link></>}
       </p>
@@ -50,8 +50,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 function Field({ label, ...props }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-neutral-600">{label}</span>
-      <input required {...props} className="rounded-xl border border-neutral-300 px-4 py-3 text-base outline-none focus:border-emerald-700" />
+      <span className="text-muted-foreground">{label}</span>
+      <input required {...props} className="rounded-xl border border-border px-4 py-3 text-base outline-none focus:border-primary" />
     </label>
   );
 }

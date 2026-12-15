@@ -44,7 +44,7 @@ export function Wizard() {
     return (
       <div className="flex flex-col gap-4">
         <h2 className="text-2xl font-semibold">Πρώτα μια κουβέντα με τον γιατρό σου</h2>
-        <p className="text-neutral-600">
+        <p className="text-muted-foreground">
           Από τις απαντήσεις σου, καλό είναι να σε δει γιατρός πριν ξεκινήσεις. Όταν πάρεις το ΟΚ, γύρνα εδώ και
           τσέκαρε ότι σε έχει εγκρίνει. Θα σε περιμένουμε.
         </p>
@@ -56,7 +56,7 @@ export function Wizard() {
     <div className="flex flex-col gap-8">
       <ol className="flex gap-2" aria-label="Βήματα">
         {STEPS.map((s, i) => (
-          <li key={s} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-emerald-700" : "bg-neutral-200"}`} title={s} />
+          <li key={s} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-muted"}`} title={s} />
         ))}
       </ol>
 
@@ -75,9 +75,9 @@ export function Wizard() {
             <Choice key={o.sec} selected={longestRunSec === o.sec} onClick={() => setLongest(o.sec)} label={o.label} />
           ))}
           <label className="mt-2 flex flex-col gap-1 text-sm">
-            <span className="text-neutral-600">Παλμοί ηρεμίας (αν τους ξέρεις, προαιρετικό)</span>
+            <span className="text-muted-foreground">Παλμοί ηρεμίας (αν τους ξέρεις, προαιρετικό)</span>
             <input inputMode="numeric" value={restHr} onChange={(e) => setRestHr(e.target.value.replace(/\D/g, ""))}
-              placeholder="π.χ. 65" className="rounded-xl border border-neutral-300 px-4 py-3 text-base" />
+              placeholder="π.χ. 65" className="rounded-xl border border-border px-4 py-3 text-base" />
           </label>
         </Section>
       )}
@@ -90,7 +90,7 @@ export function Wizard() {
               return (
                 <button key={d} type="button" aria-pressed={on}
                   onClick={() => setRunDays(on ? runDays.filter((x) => x !== d) : [...runDays, d])}
-                  className={`rounded-xl border py-3 text-sm ${on ? "border-emerald-700 bg-emerald-700 text-white" : "border-neutral-300"}`}>
+                  className={`rounded-xl border py-3 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
                   {WEEKDAYS[d]}
                 </button>
               );
@@ -102,14 +102,14 @@ export function Wizard() {
       {step === 3 && (
         <Section title="Λίγα για την υγεία σου" hint="Απάντησε Ναι σε ό,τι ισχύει.">
           {PARQ.map((q, i) => (
-            <label key={q} className="flex items-start justify-between gap-4 border-b border-neutral-100 py-3 text-sm">
+            <label key={q} className="flex items-start justify-between gap-4 border-b border-border py-3 text-sm">
               <span>{q}</span>
-              <input type="checkbox" className="mt-1 size-5 accent-emerald-700" checked={parq[i]}
+              <input type="checkbox" className="mt-1 size-5 accent-primary" checked={parq[i]}
                 onChange={(e) => setParq(parq.map((v, j) => (j === i ? e.target.checked : v)))} />
             </label>
           ))}
           {anyYes && (
-            <label className="mt-2 flex items-start gap-3 rounded-xl bg-amber-50 p-4 text-sm">
+            <label className="mt-2 flex items-start gap-3 rounded-xl bg-accent/15 p-4 text-sm">
               <input type="checkbox" className="mt-1 size-5" checked={doctorCleared} onChange={(e) => setDoctorCleared(e.target.checked)} />
               <span>Ο γιατρός μου έχει πει ότι μπορώ να ξεκινήσω τρέξιμο.</span>
             </label>
@@ -117,11 +117,11 @@ export function Wizard() {
         </Section>
       )}
 
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex items-center justify-between">
-        {step > 0 ? <button onClick={() => setStep(step - 1)} className="text-neutral-500">Πίσω</button> : <span />}
-        <button onClick={next} disabled={pending} className="rounded-full bg-neutral-900 px-6 py-3 font-medium text-white disabled:opacity-50">
+        {step > 0 ? <button onClick={() => setStep(step - 1)} className="text-muted-foreground">Πίσω</button> : <span />}
+        <button onClick={next} disabled={pending} className="rounded-full bg-primary px-6 py-3 font-medium text-primary-foreground disabled:opacity-50">
           {step < STEPS.length - 1 ? "Συνέχεια" : "Φτιάξε το πρόγραμμά μου"}
         </button>
       </div>
@@ -133,7 +133,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-2xl font-semibold">{title}</h2>
-      {hint && <p className="text-sm text-neutral-500">{hint}</p>}
+      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       <div className="mt-2 flex flex-col gap-2">{children}</div>
     </section>
   );
@@ -142,9 +142,9 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function Choice({ selected, onClick, label, hint }: { selected: boolean; onClick: () => void; label: string; hint?: string }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={selected}
-      className={`rounded-xl border px-4 py-3 text-left ${selected ? "border-emerald-700 bg-emerald-50" : "border-neutral-300"}`}>
+      className={`rounded-xl border px-4 py-3 text-left ${selected ? "border-primary bg-primary/10" : "border-border"}`}>
       <span className="block font-medium">{label}</span>
-      {hint && <span className="block text-sm text-neutral-500">{hint}</span>}
+      {hint && <span className="block text-sm text-muted-foreground">{hint}</span>}
     </button>
   );
 }

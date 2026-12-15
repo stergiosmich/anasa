@@ -1,23 +1,46 @@
 @import "tailwindcss";
 
+/* Palette carried over from the first (Lovable) version: dark slate, lime, orange. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --radius: 0.75rem;
+  --background: oklch(0.17 0.01 250);
+  --foreground: oklch(0.96 0.01 100);
+  --card: oklch(0.21 0.012 250);
+  --primary: oklch(0.89 0.2 125);
+  --primary-foreground: oklch(0.18 0.03 130);
+  --muted: oklch(0.25 0.012 250);
+  --muted-foreground: oklch(0.72 0.02 250);
+  --accent: oklch(0.72 0.17 45);
+  --accent-foreground: oklch(0.18 0.03 45);
+  --destructive: oklch(0.68 0.2 25);
+  --border: oklch(0.32 0.015 250);
+  --chart-3: oklch(0.7 0.14 230);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-info: var(--chart-3);
   --font-sans: var(--font-inter);
+  --font-mono: var(--font-mono-num);
 }
 
-/* Light theme only for now; the screens are not designed for dark mode yet. */
-:root {
-  color-scheme: light;
-}
+* { border-color: var(--color-border); }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
+h1, h2, h3 { letter-spacing: -0.02em; }
+input, select, textarea { background-color: var(--card); }

@@ -38,26 +38,26 @@ export default async function TodayPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col gap-10 px-6 py-12">
       <header className="flex flex-col gap-1">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500">Anasa</p>
+        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Anasa</p>
         <h1 className="text-3xl font-semibold">Γεια σου, {user.name.split(" ")[0]}</h1>
       </header>
 
       {next ? (
-        <section className="flex flex-col gap-3 rounded-2xl bg-emerald-50 p-6">
-          <p className="text-sm text-emerald-800">{next.date === today ? "Σήμερα" : fmtDate(next.date)}</p>
+        <section className="flex flex-col gap-3 rounded-2xl bg-primary/10 p-6">
+          <p className="text-sm text-primary">{next.date === today ? "Σήμερα" : fmtDate(next.date)}</p>
           <h2 className="text-2xl font-semibold">{next.title}</h2>
-          <ul className="flex flex-col gap-1 text-neutral-700">
+          <ul className="flex flex-col gap-1 text-muted-foreground">
             {summarize(next.steps).map((l) => <li key={l}>{l}</li>)}
           </ul>
-          <p className="text-sm text-neutral-600">{PURPOSE_NOTE[next.purpose]}</p>
+          <p className="text-sm text-muted-foreground">{PURPOSE_NOTE[next.purpose]}</p>
         </section>
       ) : (
-        <p className="text-neutral-600">Δεν υπάρχει προγραμματισμένη προπόνηση. Ώρα για ξεκούραση.</p>
+        <p className="text-muted-foreground">Δεν υπάρχει προγραμματισμένη προπόνηση. Ώρα για ξεκούραση.</p>
       )}
 
       {toLog.map((s) => (
         <section key={s.id} className="flex flex-col gap-2">
-          <p className="text-sm text-neutral-500">{s.date === today ? "Σημερινή" : fmtDate(s.date)} · {s.title}</p>
+          <p className="text-sm text-muted-foreground">{s.date === today ? "Σημερινή" : fmtDate(s.date)} · {s.title}</p>
           <LogForm sessionId={s.id} />
         </section>
       ))}
@@ -65,10 +65,10 @@ export default async function TodayPage() {
       {upcoming.length > 1 && (
         <section className="flex flex-col gap-2">
           <h2 className="font-medium">Επόμενες μέρες</h2>
-          <ul className="divide-y divide-neutral-100">
+          <ul className="divide-y divide-border">
             {upcoming.slice(1, 7).map((s) => (
               <li key={s.id} className="flex justify-between py-3 text-sm">
-                <span className="capitalize text-neutral-500">{fmtDate(s.date)}</span>
+                <span className="capitalize text-muted-foreground">{fmtDate(s.date)}</span>
                 <span>{s.title}</span>
               </li>
             ))}

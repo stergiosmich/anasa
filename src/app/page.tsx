@@ -19,33 +19,33 @@ export default function Home() {
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-16 px-6 py-20">
       <header className="flex flex-col gap-6">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500">Anasa</p>
+        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Anasa</p>
         <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">
           Τρέξιμο για όσους ξεκινούν.
           <br />
-          <span className="text-emerald-700">Με ανάσα.</span>
+          <span className="text-primary">Με ανάσα.</span>
         </h1>
-        <p className="max-w-xl text-lg text-neutral-600">
+        <p className="max-w-xl text-lg text-muted-foreground">
           Ένας προπονητής στο κινητό σου για αρχάριους και για όσους επιστρέφουν. Χωρίς αγώνες, χωρίς ενοχές,
           με πλάνο που αλλάζει όταν το χρειάζεσαι.
         </p>
         <div className="flex gap-4">
-          <Link href="/signup" className="rounded-full bg-neutral-900 px-6 py-3 font-medium text-white">Ξεκίνα δωρεάν</Link>
-          <Link href="/login" className="px-2 py-3 text-neutral-600 underline">Σύνδεση</Link>
+          <Link href="/signup" className="rounded-full bg-primary px-6 py-3 font-medium text-primary-foreground">Ξεκίνα δωρεάν</Link>
+          <Link href="/login" className="px-2 py-3 text-muted-foreground underline">Σύνδεση</Link>
         </div>
       </header>
 
       <ol className="grid gap-8 sm:grid-cols-3">
         {steps.map((s, i) => (
           <li key={s.title} className="flex flex-col gap-2">
-            <span className="text-sm text-neutral-400">0{i + 1}</span>
+            <span className="text-sm text-muted-foreground">0{i + 1}</span>
             <h2 className="font-medium">{s.title}</h2>
-            <p className="text-sm text-neutral-600">{s.text}</p>
+            <p className="text-sm text-muted-foreground">{s.text}</p>
           </li>
         ))}
       </ol>
 
-      <footer className="text-xs text-neutral-400">
+      <footer className="text-xs text-muted-foreground">
         Πριν ξεκινήσεις οποιοδήποτε πρόγραμμα άσκησης, συμβουλέψου τον γιατρό σου.
       </footer>
     </main>
