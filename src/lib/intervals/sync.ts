@@ -48,7 +48,8 @@ export async function importActivities(userId: string, client: IntervalsClient):
     const externalId = `icu:${a.id}`;
     if (known.has(externalId)) continue;
     const date = a.start_date_local!.slice(0, 10);
-    const session = sessions.find((s) => s.date === date && !taken.has(s.id));
+    const free = sessions.filter((s) => s.date === date && !taken.has(s.id));
+    const session = free.find((s) => s.purpose !== "manual") ?? free[0];
     if (session) taken.add(session.id);
     await db.insert(schema.activity).values({
       id: crypto.randomUUID(), userId, sessionId: session?.id ?? null, date,

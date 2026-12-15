@@ -15,6 +15,13 @@
       "when": 1797328978962,
       "tag": "0001_intervals",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797329443055,
+      "tag": "0002_manual_workouts",
+      "breakpoints": true
     }
   ]
 }

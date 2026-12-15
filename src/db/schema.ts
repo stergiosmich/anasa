@@ -1,5 +1,6 @@
 import { boolean, date, index, integer, jsonb, pgTable, real, smallint, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { Goal, SessionPurpose, Step } from "@/lib/coach/types";
+import type { ManualStructure } from "@/lib/manual";
 
 // ---------- Auth (Better Auth core tables) ----------
 
@@ -62,6 +63,8 @@ export const runnerProfile = pgTable("runner_profile", {
   /** Health screen answered with no red flags. */
   healthScreenOk: boolean("health_screen_ok").notNull().default(false),
   locale: text("locale").notNull().default("el"),
+  /** Shows the advanced tools: writing your own workouts with pace, HR and zones. */
+  advanced: boolean("advanced").notNull().default(false),
   /** Date of the last plan adaptation; only sessions after it count for the next one. */
   lastAdaptedOn: date("last_adapted_on"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -87,6 +90,9 @@ export const plannedSession = pgTable("planned_session", {
   steps: jsonb("steps").$type<Step[]>().notNull(),
   /** Id of the workout on the user's watch platform, once sent. */
   externalId: text("external_id"),
+  /** Editor state of a workout the runner wrote themselves (purpose "manual"). */
+  structure: jsonb("structure").$type<ManualStructure>(),
+  notes: text("notes"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => [index("planned_session_user_date_idx").on(t.userId, t.date)]);
 

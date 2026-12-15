@@ -4,17 +4,29 @@
 /** ISO date, yyyy-mm-dd. */
 export type IsoDate = string;
 
-export type StepKind = "warmup" | "run" | "walk" | "cooldown";
+/** "rest" is a standing/passive break, only used in workouts the runner writes themselves. */
+export type StepKind = "warmup" | "run" | "walk" | "rest" | "cooldown";
 
 /** One block of a session. Beginners train by time and feel, not by pace. */
 export interface Step {
   kind: StepKind;
+  /** For distance steps, an estimate from the pace target. */
   durationSec: number;
   /** Rate of perceived effort the step should feel like, 1 (very easy) to 10 (max). */
   targetRpe: [number, number];
+  // The fields below only appear in workouts the runner writes themselves (advanced mode).
+  label?: string;
+  /** Step ends after this distance instead of after durationSec. */
+  distanceM?: number;
+  /** Pace target, seconds per km: [fast, slow]. */
+  pace?: [number, number];
+  /** Heart-rate target, bpm: [min, max]. */
+  hr?: [number, number];
+  zone?: 1 | 2 | 3 | 4 | 5;
 }
 
-export type SessionPurpose = "discovery" | "test" | "plan";
+/** "manual" sessions are written by the runner and ignored by the coach. */
+export type SessionPurpose = "discovery" | "test" | "plan" | "manual";
 
 export interface PlannedSession {
   id: string;

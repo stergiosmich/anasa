@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, ne } from "drizzle-orm";
 import { db, schema } from "@/db";
 import {
   addDays, buildBaseline, buildPlan, collectOutcomes, decide, replan, startLevel,
@@ -43,7 +43,8 @@ export async function startPlan(userId: string): Promise<string> {
   await db.insert(schema.baseline).values({ id: crypto.randomUUID(), userId, ...baseline });
   const plan = buildPlan(addDays(today, 1), startLevel(longest), profile, () => crypto.randomUUID());
   await db.delete(schema.plannedSession)
-    .where(and(eq(schema.plannedSession.userId, userId), gt(schema.plannedSession.date, today)));
+    .where(and(eq(schema.plannedSession.userId, userId), gt(schema.plannedSession.date, today),
+      ne(schema.plannedSession.purpose, "manual")));
   await db.insert(schema.plannedSession).values(plan.map((s) => ({ ...s, userId })));
   await db.update(schema.runnerProfile).set({ lastAdaptedOn: today }).where(eq(schema.runnerProfile.userId, userId));
   return `Το πρόγραμμά σου είναι έτοιμο: ${plan.length} προπονήσεις μέχρι τον στόχο.`;

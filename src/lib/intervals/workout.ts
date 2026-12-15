@@ -7,10 +7,25 @@ const CUE: Record<Step["kind"], string> = {
   warmup: "Περπάτημα ζέσταμα",
   run: "Τρέξιμο",
   walk: "Περπάτημα",
+  rest: "Στάση",
   cooldown: "Περπάτημα χαλάρωμα",
 };
 // Easy effort only: walking in Z1, running in Z2 (the "can talk" pace).
-const ZONE: Record<Step["kind"], string> = { warmup: "Z1 HR", run: "Z2 HR", walk: "Z1 HR", cooldown: "Z1 HR" };
+const ZONE: Record<Step["kind"], string> = { warmup: "Z1 HR", run: "Z2 HR", walk: "Z1 HR", rest: "", cooldown: "Z1 HR" };
+const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
+
+/** The target part of a line: the runner's own pace/HR/zone, else the coach's easy zone. */
+function target(s: Step): string {
+  if (s.kind === "rest") return "";
+  if (s.pace) {
+    // Suunto drops zero-width pace targets, so a single pace becomes a ±5 s/km band.
+    const [fast, slow] = s.pace[1] - s.pace[0] < 4 ? [s.pace[0] - 5, s.pace[1] + 5] : s.pace;
+    return `${mmss(fast)}-${mmss(slow)}/km Pace`;
+  }
+  if (s.hr) return `${s.hr[0]}-${s.hr[1]}bpm HR`;
+  if (s.zone) return `Z${s.zone} HR`;
+  return ZONE[s.kind];
+}
 
 export function fmtDuration(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -19,8 +34,9 @@ export function fmtDuration(sec: number): string {
   return s ? `${m}m${s}s` : `${m}m`;
 }
 
-const line = (s: Step) => `- ${CUE[s.kind]} ${fmtDuration(s.durationSec)} ${ZONE[s.kind]}`;
-const same = (a?: Step, b?: Step) => !!a && !!b && a.kind === b.kind && a.durationSec === b.durationSec;
+const amount = (s: Step) => (s.distanceM ? `${Math.round(s.distanceM) / 1000}km` : fmtDuration(s.durationSec));
+const line = (s: Step) => `- ${s.label ?? CUE[s.kind]} ${amount(s)} ${target(s)}`.trimEnd();
+const same = (a?: Step, b?: Step) => !!a && !!b && line(a) === line(b);
 
 /**
  * Intervals.icu workout text. Repeated run/walk pairs become one "Nx" block, which Intervals
@@ -32,7 +48,7 @@ export function toIntervalsText(steps: Step[]): string {
   while (i < steps.length) {
     const a = steps[i]!;
     const b = steps[i + 1];
-    if ((a.kind === "run" || a.kind === "walk") && b && b.kind !== a.kind && (b.kind === "run" || b.kind === "walk")) {
+    if (b && !same(a, b) && a.kind !== "warmup" && a.kind !== "cooldown" && b.kind !== "warmup" && b.kind !== "cooldown") {
       let n = 1;
       while (same(steps[i + n * 2], a) && same(steps[i + n * 2 + 1], b)) n++;
       if (n > 1) {

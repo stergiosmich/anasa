@@ -4,6 +4,7 @@ export const STEP_LABEL: Record<Step["kind"], string> = {
   warmup: "Ζέσταμα με περπάτημα",
   run: "Τρέξιμο",
   walk: "Περπάτημα",
+  rest: "Στάση",
   cooldown: "Χαλάρωμα με περπάτημα",
 };
 

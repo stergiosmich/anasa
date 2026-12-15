@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gte } from "drizzle-orm";
+import { and, eq, gte, ne } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { exportUpcomingQuietly } from "@/lib/intervals/sync";
 import { db, schema } from "@/db";
@@ -31,7 +31,8 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
   const today = todayIso();
   const start = addDays(today, 1);
   await db.delete(schema.plannedSession)
-    .where(and(eq(schema.plannedSession.userId, user.id), gte(schema.plannedSession.date, start)));
+    .where(and(eq(schema.plannedSession.userId, user.id), gte(schema.plannedSession.date, start),
+      ne(schema.plannedSession.purpose, "manual")));
   const profile: Profile = { goal: data.goal, runDays: data.runDays, restHr: data.restHr, maxHr: null };
   const sessions = discoverySessions(start, profile, () => crypto.randomUUID());
   await db.insert(schema.plannedSession).values(sessions.map((s) => ({ ...s, userId: user.id })));

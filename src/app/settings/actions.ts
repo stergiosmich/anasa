@@ -46,6 +46,13 @@ export async function syncNow(): Promise<Result> {
   return r;
 }
 
+export async function setAdvanced(on: boolean): Promise<Result> {
+  const user = await requireUser();
+  await db.update(schema.runnerProfile).set({ advanced: on }).where(eq(schema.runnerProfile.userId, user.id));
+  revalidatePath("/", "layout");
+  return { ok: true, message: on ? "Ενεργοποιήθηκαν οι προχωρημένες λειτουργίες." : "Απενεργοποιήθηκαν." };
+}
+
 export async function disconnectIntervals(): Promise<Result> {
   const user = await requireUser();
   await db.delete(schema.intervalsLink).where(eq(schema.intervalsLink.userId, user.id));

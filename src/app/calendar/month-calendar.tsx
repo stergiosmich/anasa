@@ -5,8 +5,8 @@ import { moveSession } from "./actions";
 
 export interface CalendarItem {
   id: string;
-  /** A planned session, or a run that matched no session. */
-  kind: "session" | "extra";
+  /** A coach session, the runner's own workout, or a run that matched no session. */
+  kind: "session" | "manual" | "extra";
   date: string;
   title: string;
   lines: string[];
@@ -23,7 +23,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const longDate = (d: string) => new Intl.DateTimeFormat("el-GR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
   .format(new Date(`${d}T00:00:00Z`));
 
-export function MonthCalendar({ items, today }: { items: CalendarItem[]; today: string }) {
+export function MonthCalendar({ items, today, advanced }: { items: CalendarItem[]; today: string; advanced: boolean }) {
   const [ym, setYm] = useState({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1 });
   const [selected, setSelected] = useState(today);
   const [moving, setMoving] = useState<CalendarItem | null>(null);
@@ -40,10 +40,10 @@ export function MonthCalendar({ items, today }: { items: CalendarItem[]; today: 
   const month = iso(first).slice(0, 7);
   const monthItems = items.filter((i) => i.date.startsWith(month));
   const doneMin = monthItems.reduce((t, i) => t + (i.done?.minutes ?? 0), 0);
-  const plannedCount = monthItems.filter((i) => i.kind === "session").length;
-  const doneCount = monthItems.filter((i) => i.kind === "session" && i.status === "done").length;
+  const plannedCount = monthItems.filter((i) => i.kind !== "extra").length;
+  const doneCount = monthItems.filter((i) => i.kind !== "extra" && i.status === "done").length;
   const shift = (n: number) => setYm(({ y, m }) => { const d = new Date(Date.UTC(y, m + n, 1)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; });
-  const canMove = (it: CalendarItem) => it.kind === "session" && it.status === "planned";
+  const canMove = (it: CalendarItem) => it.kind !== "extra" && it.status === "planned";
 
   function move(it: CalendarItem, date: string) {
     setMoving(null);
@@ -138,7 +138,8 @@ export function MonthCalendar({ items, today }: { items: CalendarItem[]; today: 
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-semibold">{it.title}</h3>
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <span className={`size-2 rounded-full ${DOT[it.status]}`} />{it.kind === "extra" ? "Εκτός πλάνου" : STATUS[it.status]}
+                <span className={`size-2 rounded-full ${DOT[it.status]}`} />
+                {it.kind === "extra" ? "Εκτός πλάνου" : it.kind === "manual" ? `Δική σου · ${STATUS[it.status]}` : STATUS[it.status]}
               </span>
             </div>
             {it.lines.length > 0 && <ul className="text-sm text-muted-foreground">{it.lines.map((l) => <li key={l}>{l}</li>)}</ul>}
@@ -152,11 +153,17 @@ export function MonthCalendar({ items, today }: { items: CalendarItem[]; today: 
                 <button disabled={pending} onClick={() => { setMoving(it); setMsg(null); }} className="text-primary underline underline-offset-4">
                   Μετακίνηση
                 </button>
+                {it.kind === "manual" && <a href={`/workouts/${it.id}`} className="text-primary underline underline-offset-4">Επεξεργασία</a>}
                 <a href={`/api/sessions/${it.id}/fit`} className="text-muted-foreground underline underline-offset-4">.fit</a>
               </div>
             )}
           </article>
         ))}
+        {advanced && selected >= today && (
+          <a href={`/workouts/new?date=${selected}`} className="self-start rounded-full border border-border px-4 py-2 text-sm">
+            + Δική μου προπόνηση εδώ
+          </a>
+        )}
         {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
       </section>
     </div>

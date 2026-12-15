@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { addDays } from "@/lib/coach";
 import { AppNav } from "@/components/app-nav";
+import { describeManual } from "@/lib/manual";
 import { requireUser } from "@/lib/session";
 import { todayIso } from "@/lib/today";
 import { fmtDate, summarize } from "./format";
@@ -14,6 +15,7 @@ export const instant = false;
 const PURPOSE_NOTE = {
   discovery: "Γνωριμία: τρέξε όσο νιώθεις άνετα και περπάτα όποτε το χρειαστείς. Δεν υπάρχει σωστό ή λάθος.",
   test: "Σταθερό 20λεπτο: σε ρυθμό που μπορείς να μιλάς. Από αυτό φτιάχνουμε το πρόγραμμά σου.",
+  manual: "Δική σου προπόνηση.",
   plan: "Τα διαστήματα τρεξίματος να είναι σε ρυθμό που μπορείς να μιλάς. Αν δυσκολευτείς, περπάτα λίγο παραπάνω.",
 } as const;
 
@@ -46,9 +48,9 @@ export default async function TodayPage() {
           <p className="text-sm text-primary">{next.date === today ? "Σήμερα" : fmtDate(next.date)}</p>
           <h2 className="text-2xl font-semibold">{next.title}</h2>
           <ul className="flex flex-col gap-1 text-muted-foreground">
-            {summarize(next.steps).map((l) => <li key={l}>{l}</li>)}
+            {(next.structure ? describeManual(next.structure) : summarize(next.steps)).map((l) => <li key={l}>{l}</li>)}
           </ul>
-          <p className="text-sm text-muted-foreground">{PURPOSE_NOTE[next.purpose]}</p>
+          <p className="text-sm text-muted-foreground">{next.purpose === "manual" ? next.notes : PURPOSE_NOTE[next.purpose]}</p>
           <a href={`/api/sessions/${next.id}/fit`} className="self-start text-sm text-primary underline underline-offset-4">
             Κατέβασε για το ρολόι (.fit)
           </a>

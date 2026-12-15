@@ -4,6 +4,7 @@ import { db, schema } from "@/db";
 import { AppNav } from "@/components/app-nav";
 import { requireUser } from "@/lib/session";
 import { todayIso } from "@/lib/today";
+import { describeManual } from "@/lib/manual";
 import { summarize } from "../today/format";
 import { MonthCalendar, type CalendarItem } from "./month-calendar";
 
@@ -24,7 +25,8 @@ export default async function CalendarPage() {
     ...sessions.map((s): CalendarItem => {
       const a = bySession.get(s.id);
       return {
-        id: s.id, kind: "session", date: s.date, title: s.title, lines: summarize(s.steps),
+        id: s.id, kind: s.purpose === "manual" ? "manual" : "session", date: s.date, title: s.title,
+        lines: s.structure ? describeManual(s.structure) : summarize(s.steps),
         minutes: Math.round(s.steps.reduce((t, x) => t + x.durationSec, 0) / 60),
         status: a ? "done" : s.date < today ? "missed" : "planned",
         done: a ? { minutes: Math.round(a.durationSec / 60), km: a.distanceKm, hr: a.avgHr } : null,
@@ -41,7 +43,7 @@ export default async function CalendarPage() {
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 px-4 py-12 sm:px-6">
       <AppNav />
       <h1 className="text-3xl font-semibold">Ημερολόγιο</h1>
-      <MonthCalendar items={items} today={today} />
+      <MonthCalendar items={items} today={today} advanced={profile.advanced} />
     </main>
   );
 }

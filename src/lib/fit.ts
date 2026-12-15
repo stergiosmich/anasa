@@ -19,9 +19,9 @@ type Field = [num: number, size: number, baseType: number];
 const ENUM = 0x00, U16 = 0x84, U32 = 0x86, STR = 0x07, U32Z = 0x8c;
 const NAME_BYTES = 32;
 
-const LABEL: Record<Step["kind"], string> = { warmup: "Ζέσταμα", run: "Τρέξιμο", walk: "Περπάτημα", cooldown: "Χαλάρωμα" };
+const LABEL: Record<Step["kind"], string> = { warmup: "Ζέσταμα", run: "Τρέξιμο", walk: "Περπάτημα", rest: "Στάση", cooldown: "Χαλάρωμα" };
 // FIT intensity: 0 active, 1 rest, 2 warmup, 3 cooldown.
-const INTENSITY: Record<Step["kind"], number> = { warmup: 2, run: 0, walk: 1, cooldown: 3 };
+const INTENSITY: Record<Step["kind"], number> = { warmup: 2, run: 0, walk: 1, rest: 1, cooldown: 3 };
 
 /** UTF-8 bytes, cut on a character boundary so Greek text is never broken mid-letter. */
 function utf8(s: string, max: number): Uint8Array {
@@ -48,12 +48,22 @@ export function encodeWorkoutFit(name: string, steps: Step[], now = Date.now()):
   // workout: sport 1 = running.
   def(1, 26, [[4, 1, ENUM], [6, 2, U16], [8, NAME_BYTES, STR]]);
   out.push(1); out.push(1); u16(steps.length); str(name, NAME_BYTES);
-  // workout_step: time-based, open target (effort is by feel / "can talk").
-  def(2, 27, [[254, 2, U16], [0, NAME_BYTES, STR], [1, 1, ENUM], [2, 4, U32], [3, 1, ENUM], [4, 4, U32], [7, 1, ENUM]]);
+  // workout_step: by time or distance. Coach sessions have an open target (effort by feel);
+  // the runner's own workouts can carry a pace or heart-rate range.
+  def(2, 27, [[254, 2, U16], [0, NAME_BYTES, STR], [1, 1, ENUM], [2, 4, U32], [3, 1, ENUM], [4, 4, U32], [5, 4, U32], [6, 4, U32], [7, 1, ENUM]]);
   steps.forEach((s, i) => {
-    out.push(2); u16(i); str(LABEL[s.kind], NAME_BYTES);
-    out.push(0); u32(s.durationSec * 1000);
-    out.push(2); u32(0);
+    out.push(2); u16(i); str(s.label || LABEL[s.kind], NAME_BYTES);
+    if (s.distanceM) { out.push(1); u32(Math.round(s.distanceM * 100)); } // cm
+    else { out.push(0); u32(s.durationSec * 1000); } // ms
+    if (s.pace) {
+      // custom speed range in mm/s: low = slow pace, high = fast pace
+      out.push(0); u32(0); u32(Math.round((1000 / s.pace[1]) * 1000)); u32(Math.round((1000 / s.pace[0]) * 1000));
+    } else if (s.hr) {
+      // custom heart rate: values above 100 are bpm + 100
+      out.push(1); u32(0); u32(s.hr[0] + 100); u32(s.hr[1] + 100);
+    } else {
+      out.push(2); u32(0); u32(0); u32(0);
+    }
     out.push(INTENSITY[s.kind]);
   });
 
