@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Anasa
 
-## Getting Started
+Adaptive running coach for beginners and people returning to running. Web first (Next.js), mobile later (Expo).
 
-First, run the development server:
+## How the coach works
+
+All coaching logic lives in `src/lib/coach/` as plain TypeScript with tests (`npm test`). No AI is involved in the plan itself; AI is only used later for explanations and check-ins.
+
+1. **Discovery (about 10 days):** easy runs by feel, then a steady 20-minute check. This gives a baseline: speed and heart rate of an easy effort, and how long the runner can run without stopping.
+2. **Plan:** a run/walk ladder from 30 seconds of running up to an hour (`ladder.ts`). One level per week, every fourth week repeats the previous one. Training is by time and feel (RPE), not pace.
+3. **Adaptation (`adapt.ts`):**
+   - Completion: 3 sessions in a row under 80% done, or 2 under 70%, steps back two levels.
+   - Response: speed per heartbeat compared with the baseline. A run under 90% of baseline, or one that felt very hard, is a flag. One flag is noted; 2 flags in the last 4 sessions hold the level; 3 in the last 5 step back.
+   - Going well: 3 complete sessions that felt easy skip ahead one level.
+   - Only sessions after the last adaptation count. Future sessions are rebuilt from the new level (`replan.ts`).
+
+## Stack
+
+Next.js (App Router) on Vercel, Neon Postgres with Drizzle (`src/db/schema.ts`, migrations in `drizzle/`), Better Auth (`src/lib/auth.ts`).
+
+## Setup
 
 ```bash
+cp .env.example .env.local   # fill in DATABASE_URL and BETTER_AUTH_SECRET
+npm install
+npm run db:migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
