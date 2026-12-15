@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const LINKS = [
   { href: "/today", label: "Σήμερα" },
+  { href: "/calendar", label: "Ημερολόγιο" },
   { href: "/settings", label: "Ρυθμίσεις" },
 ];
 
