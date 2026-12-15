@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const steps = [
   {
     title: "10 μέρες γνωριμία",
@@ -27,6 +29,10 @@ export default function Home() {
           Ένας προπονητής στο κινητό σου για αρχάριους και για όσους επιστρέφουν. Χωρίς αγώνες, χωρίς ενοχές,
           με πλάνο που αλλάζει όταν το χρειάζεσαι.
         </p>
+        <div className="flex gap-4">
+          <Link href="/signup" className="rounded-full bg-neutral-900 px-6 py-3 font-medium text-white">Ξεκίνα δωρεάν</Link>
+          <Link href="/login" className="px-2 py-3 text-neutral-600 underline">Σύνδεση</Link>
+        </div>
       </header>
 
       <ol className="grid gap-8 sm:grid-cols-3">

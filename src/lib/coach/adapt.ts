@@ -63,8 +63,8 @@ export function outcome(session: PlannedSession, activity: Activity | null, base
   const done = completion(session, activity);
   const resp = activity ? response(baseline, activity) : null;
   let reason: string | null = null;
-  if (resp != null && resp < RESPONSE_FLAG) reason = `Harder than usual for your body (${Math.round(resp * 100)}% of your baseline)`;
-  else if (activity?.feel != null && activity.feel >= 4) reason = "You said it felt very hard";
+  if (resp != null && resp < RESPONSE_FLAG) reason = `Πιο κουραστικό από το συνηθισμένο για το σώμα σου (${Math.round(resp * 100)}% του baseline)`;
+  else if (activity?.feel != null && activity.feel >= 4) reason = "Είπες ότι ήταν πολύ δύσκολο";
   return { session, activity, completion: done, response: resp, flagged: reason != null, reason };
 }
 
@@ -78,9 +78,9 @@ export function decide(outcomes: Outcome[]): Decision {
   const last2 = recent(2);
 
   if (last3.length === 3 && last3.every((o) => o.completion < COMPLETION_SOFT))
-    return { kind: "stepBack", levelDelta: -2, reasons: ["Last 3 sessions were under 80% done"] };
+    return { kind: "stepBack", levelDelta: -2, reasons: ["Οι 3 τελευταίες προπονήσεις ολοκληρώθηκαν κάτω από 80%"] };
   if (last2.length === 2 && last2.every((o) => o.completion < COMPLETION_HARD))
-    return { kind: "stepBack", levelDelta: -2, reasons: ["Last 2 sessions were under 70% done"] };
+    return { kind: "stepBack", levelDelta: -2, reasons: ["Οι 2 τελευταίες προπονήσεις ολοκληρώθηκαν κάτω από 70%"] };
 
   const flags5 = recent(5).filter((o) => o.flagged);
   if (flags5.length >= 3) return { kind: "stepBack", levelDelta: -2, reasons: flags5.map((o) => o.reason!) };
@@ -88,7 +88,7 @@ export function decide(outcomes: Outcome[]): Decision {
   if (flags4.length >= 2) return { kind: "hold", levelDelta: -1, reasons: flags4.map((o) => o.reason!) };
 
   if (last3.length === 3 && last3.every((o) => o.completion >= 0.95 && !o.flagged && o.activity?.feel != null && o.activity.feel <= 2))
-    return { kind: "advance", levelDelta: 1, reasons: ["Last 3 sessions were complete and felt easy"] };
+    return { kind: "advance", levelDelta: 1, reasons: ["Οι 3 τελευταίες ήταν πλήρεις και ένιωσες άνετα"] };
 
   return { kind: "none" };
 }

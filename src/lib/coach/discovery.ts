@@ -27,9 +27,9 @@ export function discoverySessions(start: IsoDate, profile: Profile, newId: () =>
   return [
     ...easyDates.map((date, i) => ({
       id: newId(), date, purpose: "discovery" as const, level: null,
-      title: `Easy by feel ${i + 1}/${easyDates.length}`, steps: easyByFeel,
+      title: `Χαλαρό με αίσθηση ${i + 1}/${easyDates.length}`, steps: easyByFeel,
     })),
-    { id: newId(), date: testDate!, purpose: "test" as const, level: null, title: "Steady 20′ check", steps: steadyTest },
+    { id: newId(), date: testDate!, purpose: "test" as const, level: null, title: "Σταθερό 20λεπτο (τεστ)", steps: steadyTest },
   ];
 }
 

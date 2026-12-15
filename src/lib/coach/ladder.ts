@@ -63,12 +63,15 @@ export function stepsForLevel(level: number): Step[] {
   return steps;
 }
 
+const fmtShort = (sec: number) =>
+  sec < 60 ? `${sec}″` : sec % 60 ? `${Math.floor(sec / 60)}′${sec % 60}″` : `${sec / 60}′`;
+
 export function titleForLevel(level: number): string {
   const rung = LADDER[clampLevel(level)]!;
-  const run = rung.runSec < 60 ? `${rung.runSec}s` : `${rung.runSec / 60}′`;
-  if (!rung.walkSec) return `${run} non-stop`;
-  const walk = rung.walkSec < 60 ? `${rung.walkSec}s` : `${rung.walkSec / 60}′`;
-  return `${rung.reps} × ${run} run / ${walk} walk`;
+  const run = fmtShort(rung.runSec);
+  if (!rung.walkSec) return `${run} συνεχόμενο τρέξιμο`;
+  const walk = fmtShort(rung.walkSec);
+  return `${rung.reps} × ${run} τρέξιμο / ${walk} περπάτημα`;
 }
 
 /**
