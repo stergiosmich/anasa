@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 const LINKS = [
   { href: "/today", label: "Σήμερα" },
   { href: "/calendar", label: "Ημερολόγιο" },
+  { href: "/progress", label: "Πρόοδος" },
   { href: "/settings", label: "Ρυθμίσεις" },
 ];
 

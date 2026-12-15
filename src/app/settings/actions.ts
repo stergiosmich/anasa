@@ -59,3 +59,30 @@ export async function disconnectIntervals(): Promise<Result> {
   revalidatePath("/settings");
   return { ok: true, message: "Αποσυνδέθηκες. Οι προπονήσεις που ήδη στάλθηκαν μένουν στο Intervals.icu." };
 }
+
+const num = (min: number, max: number, msg: string) =>
+  z.union([z.literal(""), z.coerce.number().min(min, msg).max(max, msg)]).transform((v) => (v === "" ? null : v));
+
+const profileSchema = z.object({
+  name: z.string().trim().min(1, "Γράψε το όνομά σου.").max(60),
+  weightKg: num(30, 250, "Το βάρος είναι σε κιλά, 30–250."),
+  heightCm: num(120, 230, "Το ύψος είναι σε εκατοστά, 120–230."),
+  restHr: num(35, 110, "Οι παλμοί ηρεμίας είναι 35–110."),
+  maxHr: num(120, 230, "Οι μέγιστοι παλμοί είναι 120–230."),
+  lthr: num(100, 220, "Οι παλμοί κατωφλίου είναι 100–220."),
+});
+
+export async function updateProfile(raw: Record<string, string>): Promise<Result> {
+  const user = await requireUser();
+  const parsed = profileSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]!.message };
+  const { name, weightKg, heightCm, restHr, maxHr, lthr } = parsed.data;
+  if (restHr && maxHr && restHr >= maxHr) return { ok: false, message: "Οι παλμοί ηρεμίας πρέπει να είναι λιγότεροι από τους μέγιστους." };
+  await db.update(schema.user).set({ name, updatedAt: new Date() }).where(eq(schema.user.id, user.id));
+  await db.update(schema.runnerProfile).set({
+    weightKg, heightCm: heightCm && Math.round(heightCm), restHr: restHr && Math.round(restHr),
+    maxHr: maxHr && Math.round(maxHr), lthr: lthr && Math.round(lthr),
+  }).where(eq(schema.runnerProfile.userId, user.id));
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Αποθηκεύτηκε." };
+}

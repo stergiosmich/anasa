@@ -58,6 +58,10 @@ export const runnerProfile = pgTable("runner_profile", {
   runDays: jsonb("run_days").$type<number[]>().notNull(),
   restHr: smallint("rest_hr"),
   maxHr: smallint("max_hr"),
+  /** Lactate-threshold heart rate, for runners who know it. */
+  lthr: smallint("lthr"),
+  weightKg: real("weight_kg"),
+  heightCm: smallint("height_cm"),
   /** The user's own answer during onboarding. */
   longestRunSec: integer("longest_run_sec").notNull().default(0),
   /** Health screen answered with no red flags. */
