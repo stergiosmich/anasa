@@ -22,7 +22,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       : await authClient.signIn.email({ email, password });
     setPending(false);
     if (res.error) {
-      setError(mode === "signup" ? "Δεν έγινε η εγγραφή. Μήπως υπάρχει ήδη λογαριασμός με αυτό το email;" : "Λάθος email ή κωδικός.");
+      setError(errorText(res.error, mode));
       return;
     }
     router.push(mode === "signup" ? "/onboarding" : "/today");
@@ -54,4 +54,19 @@ function Field({ label, ...props }: { label: string } & React.InputHTMLAttribute
       <input required {...props} className="rounded-xl border border-neutral-300 px-4 py-3 text-base outline-none focus:border-emerald-700" />
     </label>
   );
+}
+
+function errorText(error: { code?: string; message?: string; status?: number }, mode: "login" | "signup"): string {
+  switch (error.code) {
+    case "USER_ALREADY_EXISTS":
+    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
+      return "Υπάρχει ήδη λογαριασμός με αυτό το email. Δοκίμασε σύνδεση.";
+    case "INVALID_EMAIL_OR_PASSWORD":
+      return "Λάθος email ή κωδικός.";
+    case "PASSWORD_TOO_SHORT":
+      return "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.";
+  }
+  // Unexpected: show the real reason so it can be fixed.
+  const detail = [error.status, error.code ?? error.message].filter(Boolean).join(" ");
+  return `${mode === "signup" ? "Δεν έγινε η εγγραφή" : "Δεν έγινε η σύνδεση"} (${detail || "άγνωστο σφάλμα"}).`;
 }
